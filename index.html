@@ -490,14 +490,14 @@
             position: absolute; inset: 0; display: flex;
             align-items: center; justify-content: center;
             opacity: 0;
-            pointer-events: none;          /* slide tidak aktif tidak bisa diklik */
+            pointer-events: none;
             transition: opacity 0.35s ease;
             cursor: zoom-in;
             z-index: 1;
         }
         .modal-gallery .gallery-slide.active {
             opacity: 1;
-            pointer-events: auto;          /* hanya slide aktif yang bisa diklik */
+            pointer-events: auto;
             z-index: 2;
         }
         .modal-gallery .gallery-slide img {
@@ -598,6 +598,124 @@
             z-index: 2;
         }
         .lightbox .lightbox-close:hover { transform: rotate(90deg) scale(1.1); }
+
+        /* ===== CERTIFICATE CARD ===== */
+        .cert-card {
+            position: relative; display: flex; flex-direction: column;
+            background: white; border-radius: 12px; overflow: hidden;
+            transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid transparent;
+        }
+        [data-theme="dark"] .cert-card { background: #1a2a3a; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); }
+        .cert-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(45, 150, 173, 0.25);
+            border-color: var(--primary-light);
+        }
+        [data-theme="dark"] .cert-card:hover { box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5); border-color: var(--primary); }
+
+        .cert-card .cert-image-wrapper {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #e9eef3;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; position: relative;
+        }
+        [data-theme="dark"] .cert-card .cert-image-wrapper { background: #0a1a2a; }
+        .cert-card .cert-image-wrapper img {
+            width: 100%; height: 100%;
+            object-fit: contain;
+            transition: transform 0.5s ease;
+            display: block;
+        }
+        .cert-card:hover .cert-image-wrapper img { transform: scale(1.05); }
+
+        .cert-card .cert-pdf-badge {
+            position: absolute; top: 10px; right: 10px;
+            background: #d44c4c; color: #fff;
+            font-size: 0.6rem; font-weight: 700; padding: 3px 8px;
+            border-radius: 6px; letter-spacing: 0.5px;
+            display: flex; align-items: center; gap: 3px;
+            box-shadow: 0 2px 6px rgba(200, 50, 50, 0.4);
+            z-index: 2;
+        }
+
+        .cert-card .cert-body {
+            padding: 14px 16px 16px;
+            display: flex; flex-direction: column; flex-grow: 1;
+        }
+        .cert-card .cert-title {
+            font-weight: 700; color: #1a2a3a; font-family: 'Playfair Display', serif;
+            font-size: 1.02rem; margin-bottom: 4px; line-height: 1.3;
+        }
+        [data-theme="dark"] .cert-card .cert-title { color: #e8edf0; }
+        .cert-card .cert-sub {
+            color: #4a5a6a; font-size: 0.78rem; font-family: 'Inter', sans-serif;
+            margin-bottom: 10px; line-height: 1.5;
+        }
+        [data-theme="dark"] .cert-card .cert-sub { color: #a0b0c0; }
+
+        .cert-card .cert-actions {
+            display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap;
+        }
+        .cert-card .cert-btn {
+            flex: 1; min-width: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 5px; padding: 6px 8px; border-radius: 8px;
+            font-size: 0.72rem; font-weight: 600; font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease; cursor: pointer; text-decoration: none;
+            border: none; white-space: nowrap;
+        }
+        .cert-card .cert-btn-preview {
+            background-color: var(--primary); color: #fff;
+        }
+        .cert-card .cert-btn-preview:hover {
+            background-color: var(--primary-dark); transform: scale(1.05);
+        }
+        .cert-card .cert-btn-download {
+            background-color: var(--accent); color: #000;
+        }
+        .cert-card .cert-btn-download:hover {
+            background-color: var(--accent-dark); transform: scale(1.05);
+        }
+
+        /* ===== CERTIFICATE PDF PREVIEW MODAL ===== */
+        .cert-preview-modal .modal-paper {
+            max-width: 900px;
+        }
+        .cert-preview-frame {
+            width: 100%; height: 72vh; min-height: 420px;
+            background: #e9eef3; border-radius: 8px; overflow: hidden;
+            margin-bottom: 12px; position: relative;
+            border: 1px solid #d0d8e0;
+        }
+        [data-theme="dark"] .cert-preview-frame { background: #0a1a2a; border-color: #2a3a4a; }
+        .cert-preview-frame iframe,
+        .cert-preview-frame object {
+            width: 100%; height: 100%; border: none; display: block;
+        }
+        /* Fallback jika PDF tidak bisa tampil */
+        .cert-preview-fallback {
+            display: none;
+            position: absolute; inset: 0;
+            align-items: center; justify-content: center;
+            flex-direction: column; gap: 12px;
+            padding: 24px; text-align: center;
+            background: rgba(255, 255, 255, 0.92);
+            color: #1a2a3a;
+            font-family: 'Inter', sans-serif;
+        }
+        [data-theme="dark"] .cert-preview-fallback { background: rgba(15, 26, 36, 0.92); color: #e8edf0; }
+        .cert-preview-fallback.show { display: flex; }
+        .cert-preview-fallback i { font-size: 3rem; color: #d44c4c; }
+        .cert-preview-fallback p { font-size: 0.9rem; margin: 0; }
+        .cert-preview-fallback a {
+            background: var(--primary); color: #fff; padding: 8px 16px;
+            border-radius: 8px; text-decoration: none; font-weight: 600;
+            font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;
+            transition: background 0.3s ease;
+        }
+        .cert-preview-fallback a:hover { background: var(--primary-dark); }
 
         /* ===== CV BOOK ===== */
         .cv-book {
@@ -824,6 +942,8 @@
             .modal-gallery .gallery-nav.prev { left: 6px; }
             .modal-gallery .gallery-nav.next { right: 6px; }
 
+            .cert-preview-frame { height: 60vh; min-height: 320px; }
+
             .cv-book { flex-direction: column; align-items: center; gap: 30px; max-width: 340px; }
             .cv-book::before { display: none; }
             .cv-page:first-child, .cv-page:last-child {
@@ -861,6 +981,8 @@
             .lang-btn .flag { font-size: 0.75rem; }
             .modal-gallery .gallery-dots { padding: 3px 8px; gap: 6px; }
             .modal-gallery .gallery-dots .dot { width: 7px; height: 7px; }
+            .cert-card .cert-actions { flex-direction: column; }
+            .cert-preview-frame { height: 50vh; min-height: 260px; }
         }
     </style>
 </head>
@@ -889,6 +1011,7 @@
                 <li><a href="#home" class="active">Home</a></li>
                 <li><a href="#about">About</a></li>
                 <li><a href="#portfolio">Portfolio</a></li>
+                <li><a href="#certificates">Sertifikat</a></li>
                 <li><a href="#contact">Contact</a></li>
                 <li><a href="#resume">CV</a></li>
             </ul>
@@ -968,7 +1091,7 @@
             </div>
         </section>
 
-        <!-- ===== SECTION 3: PORTFOLIO ===== -->
+        <!-- ===== SECTION 3: PORTFOLIO (PROYEK) ===== -->
         <section id="portfolio" class="section">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
                 <div class="text-center mb-12">
@@ -1112,32 +1235,77 @@
                         </div>
                     </div>
 
-                    <!-- PROJECT 5 -->
-                    <div class="project-card fade-in" style="transition-delay: 0.5s;">
-                        <div class="card-content">
-                            <div class="card-image-wrapper">
-                                <img src="images/sertifikatku.jpeg" alt="Sertifikat & Pelatihan">
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECTION 4: SERTIFIKAT ===== -->
+        <section id="certificates" class="section section-alt">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800 font-heading">Sertifikat <span class="text-primary">Pelatihan & Kompetensi</span></h2>
+                    <div class="w-20 h-1 bg-primary mx-auto mt-2 rounded"></div>
+                    <p class="text-gray-600 mt-4 font-body">Kumpulan sertifikat kompetensi & sertifikat pelatihan yang telah saya peroleh</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+
+                    <!-- CERT 1: Database Specialist -->
+                    <div class="cert-card fade-in" style="transition-delay: 0.1s;">
+                        <div class="cert-image-wrapper">
+                            <span class="cert-pdf-badge"><i class="fas fa-file-pdf"></i> PDF</span>
+                            <img src="images/sertifikat_database.jpg" alt="Sertifikat Database Specialist">
+                        </div>
+                        <div class="cert-body">
+                            <div class="cert-title">Spesialis Basis Data</div>
+                            <div class="cert-sub">Sertifikat TI Spesialis Basis Data</div>
+                            <div class="cert-actions">
+                                <button class="cert-btn cert-btn-preview" onclick="openCertPreview('images/Sertifikat_Database_Specialist.pdf', 'Sertifikat Database Specialist')">
+                                    <i class="fas fa-eye"></i> Pratinjau
+                                </button>
+                                <a class="cert-btn cert-btn-download" href="images/Sertifikat_Database_Specialist.pdf" download>
+                                    <i class="fas fa-download"></i> Unduh
+                                </a>
                             </div>
-                            <div class="p-4 flex flex-col flex-grow">
-                                <h4 class="font-bold text-gray-800 font-heading text-lg">Sertifikat</h4>
-                                <p class="text-gray-600 text-sm mb-2 flex-grow line-clamp-2 font-body">Kumpulan sertifikat pelatihan & kompetensi</p>
-                                <div class="flex flex-wrap gap-1 mb-3">
-                                    <span class="tech-badge px-2 py-0.5 rounded-full">Sertifikat</span>
-                                    <span class="tech-badge px-2 py-0.5 rounded-full">Kompetensi</span>
-                                    <span class="tech-badge px-2 py-0.5 rounded-full">Database</span>
-                                    <span class="tech-badge px-2 py-0.5 rounded-full">Akuntansi</span>
-                                    <span class="tech-badge px-2 py-0.5 rounded-full">Microsoft Office</span>
-                                </div>
-                                <div class="flex items-center justify-between gap-2 mt-auto btn-group">
-                                    <div class="flex items-center gap-2">
-                                        <a href="https://drive.google.com/drive/folders/1XJUTzfkVVFCUPvy7qpTHwH24kG1nWC_n?usp=drive_link" target="_blank" class="btn-primary text-white text-[10px] px-2 py-1 rounded-lg transition whitespace-nowrap">
-                                            <i class="fab fa-google-drive"></i> G-Drive
-                                        </a>
-                                    </div>
-                                    <button onclick="openModal('project-5')" class="btn-primary text-white text-[10px] px-2 py-1 rounded-lg transition whitespace-nowrap flex-shrink-0">
-                                        <i class="fas fa-search"></i> Details
-                                    </button>
-                                </div>
+                        </div>
+                    </div>
+
+                    <!-- CERT 2: Junior Akuntansi -->
+                    <div class="cert-card fade-in" style="transition-delay: 0.2s;">
+                        <div class="cert-image-wrapper">
+                            <span class="cert-pdf-badge"><i class="fas fa-file-pdf"></i> PDF</span>
+                            <img src="images/sertifikat_akuntansi.jpeg" alt="Sertifikat Junior Akuntansi">
+                        </div>
+                        <div class="cert-body">
+                            <div class="cert-title">Yunior Akuntansi</div>
+                            <div class="cert-sub">Sertifikat Kompetensi Yunior Teknisi Akuntansi</div>
+                            <div class="cert-actions">
+                                <button class="cert-btn cert-btn-preview" onclick="openCertPreview('images/Sertifikat_Junior_Akuntansi.pdf', 'Sertifikat Junior Akuntansi')">
+                                    <i class="fas fa-eye"></i> Pratinjau
+                                </button>
+                                <a class="cert-btn cert-btn-download" href="images/Sertifikat_Junior_Akuntansi.pdf" download>
+                                    <i class="fas fa-download"></i> Unduh
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CERT 3: Pelatihan Microsoft Office -->
+                    <div class="cert-card fade-in" style="transition-delay: 0.3s;">
+                        <div class="cert-image-wrapper">
+                            <span class="cert-pdf-badge"><i class="fas fa-file-pdf"></i> PDF</span>
+                            <img src="images/sertifikat_ms_office.jpeg" alt="Sertifikat Pelatihan Microsoft Office">
+                        </div>
+                        <div class="cert-body">
+                            <div class="cert-title">Pelatihan Microsoft Office</div>
+                            <div class="cert-sub">Sertifikat Pelatihan Microsoft Office </div>
+                            <div class="cert-actions">
+                                <button class="cert-btn cert-btn-preview" onclick="openCertPreview('images/Sertifikat_Microsoft_Office.pdf', 'Sertifikat Pelatihan Microsoft Office')">
+                                    <i class="fas fa-eye"></i> Pratinjau
+                                </button>
+                                <a class="cert-btn cert-btn-download" href="images/Sertifikat_Microsoft_Office.pdf" download>
+                                    <i class="fas fa-download"></i> Unduh
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -1146,8 +1314,8 @@
             </div>
         </section>
 
-        <!-- ===== SECTION 4: KONTAK ===== -->
-        <section id="contact" class="section section-alt">
+        <!-- ===== SECTION 5: KONTAK ===== -->
+        <section id="contact" class="section">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
                 <div class="text-center mb-12">
                     <h2 class="text-3xl font-bold text-gray-800 font-heading">Hubungi <span class="text-primary">Saya</span></h2>
@@ -1193,8 +1361,8 @@
             </div>
         </section>
 
-        <!-- ===== SECTION 5: RESUME (CV) ===== -->
-        <section id="resume" class="section">
+        <!-- ===== SECTION 6: RESUME (CV) ===== -->
+        <section id="resume" class="section section-alt">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
                 <div class="text-center mb-12">
                     <h2 class="text-3xl font-bold text-gray-800 font-heading">CV / <span class="text-primary">Resume</span></h2>
@@ -1454,35 +1622,38 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL PROJECT-5 : Sertifikat & Pelatihan (HANYA 1 GAMBAR) -->
+    <!-- MODAL SERTIFIKAT PDF (DINAMIS) -->
     <!-- ===================================================================== -->
-    <div id="project-5" class="modal hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div id="cert-preview-modal" class="modal cert-preview-modal hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="modal-paper animate-modal">
             <div class="modal-lines"></div>
             <div class="modal-tear"></div>
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3>Sertifikat &amp; Pelatihan</h3>
-                    <button onclick="closeModal('project-5')" class="btn-close">&times;</button>
+                    <h3 id="certPreviewTitle">Sertifikat</h3>
+                    <button onclick="closeCertPreview()" class="btn-close">&times;</button>
                 </div>
-                <div class="modal-gallery single-image" data-index="0">
-                    <div class="gallery-counter">1 / 1</div>
-                    <div class="gallery-slide active" onclick="openLightbox('images/sertifikatku.jpeg')">
-                        <img src="images/sertifikatku.jpeg" alt="Sertifikat 1">
+
+                <div class="cert-preview-frame" id="certPreviewFrame">
+                    <!-- Konten PDF di-inject lewat JS: iframe/object + fallback -->
+                    <div class="cert-preview-fallback" id="certPreviewFallback">
+                        <i class="fas fa-file-pdf"></i>
+                        <p>Preview PDF tidak dapat ditampilkan di browser ini.</p>
+                        <a id="certFallbackOpen" href="#" target="_blank" rel="noopener">
+                            <i class="fas fa-external-link-alt"></i> Buka PDF di Tab Baru
+                        </a>
                     </div>
                 </div>
-                <p class="modal-desc">
-                    Kumpulan sertifikat kompetensi yang saya peroleh selama menempuh pendidikan dan pelatihan, meliputi Sertifikat IT Specialist Database, Sertifikat Komputer Akuntansi, dan Sertifikat Microsoft Office Specialist. Sertifikat-sertifikat ini menjadi bukti kompetensi saya dalam bidang teknologi informasi dan pengolahan data.
-                </p>
-                <div class="modal-tech">
-                    <span class="tech-badge px-2 py-0.5 rounded-full">Sertifikat</span>
-                    <span class="tech-badge px-2 py-0.5 rounded-full">Kompetensi</span>
-                    <span class="tech-badge px-2 py-0.5 rounded-full">Database</span>
-                    <span class="tech-badge px-2 py-0.5 rounded-full">Akuntansi</span>
-                    <span class="tech-badge px-2 py-0.5 rounded-full">Microsoft Office</span>
-                </div>
+
+                <p class="modal-desc" id="certPreviewDesc" style="display:none;"></p>
+
                 <div class="modal-actions">
-                    <a href="https://drive.google.com/drive/folders/1XJUTzfkVVFCUPvy7qpTHwH24kG1nWC_n?usp=drive_link" target="_blank" class="btn-modal-primary"><i class="fab fa-google-drive"></i> G-Drive</a>
+                    <a id="certPreviewDownload" href="#" download class="btn-modal-primary">
+                        <i class="fas fa-download"></i> Unduh PDF
+                    </a>
+                    <a id="certPreviewOpenTab" href="#" target="_blank" rel="noopener" class="btn-modal-primary" style="background-color:#1f7a8f;">
+                        <i class="fas fa-external-link-alt"></i> Buka Tab Baru
+                    </a>
                 </div>
             </div>
         </div>
@@ -1832,18 +2003,85 @@
             document.getElementById(id).classList.add('hidden');
             document.body.style.overflow = 'auto';
         }
+
+        /* ===== SERTIFIKAT PDF PREVIEW (DINAMIS) ===== */
+        function openCertPreview(pdfUrl, title) {
+            const modal = document.getElementById('cert-preview-modal');
+            const titleEl = document.getElementById('certPreviewTitle');
+            const frame = document.getElementById('certPreviewFrame');
+            const fallback = document.getElementById('certPreviewFallback');
+            const fallbackOpen = document.getElementById('certFallbackOpen');
+            const downloadBtn = document.getElementById('certPreviewDownload');
+            const openTabBtn = document.getElementById('certPreviewOpenTab');
+
+            // Reset isi frame
+            frame.querySelectorAll('iframe, object').forEach(el => el.remove());
+            fallback.classList.remove('show');
+
+            titleEl.textContent = title || 'Sertifikat';
+            fallbackOpen.href = pdfUrl;
+            downloadBtn.href = pdfUrl;
+            openTabBtn.href = pdfUrl;
+
+            // Buat iframe untuk menampilkan PDF
+            const iframe = document.createElement('iframe');
+            iframe.src = pdfUrl;
+            iframe.title = 'Preview PDF - ' + (title || 'Sertifikat');
+            iframe.loading = 'lazy';
+            // Tambahkan parameter #view=FitH agar PDF pas lebar (hanya berpengaruh di Chrome/Edge)
+            iframe.src = pdfUrl + '#view=FitH&toolbar=1';
+            frame.insertBefore(iframe, fallback);
+
+            // Setelah delay, cek apakah iframe memuat konten (heuristik sederhana)
+            // Jika browser tidak mendukung (mis. iOS Safari tanpa plugin), tampilkan fallback
+            let loaded = false;
+            iframe.addEventListener('load', () => { loaded = true; });
+            setTimeout(() => {
+                // Jika masih belum load atau tinggi iframe 0, tampilkan fallback
+                if (!loaded || iframe.clientHeight === 0) {
+                    fallback.classList.add('show');
+                }
+            }, 1500);
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCertPreview() {
+            const modal = document.getElementById('cert-preview-modal');
+            modal.classList.add('hidden');
+            // Bersihkan iframe agar PDF berhenti loading
+            const frame = document.getElementById('certPreviewFrame');
+            frame.querySelectorAll('iframe, object').forEach(el => el.remove());
+            const fallback = document.getElementById('certPreviewFallback');
+            fallback.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        /* ===== Klik backdrop untuk tutup modal ===== */
         document.querySelectorAll('.modal').forEach(modal => {
             modal.addEventListener('click', function(e) {
                 if (e.target === this) {
-                    this.classList.add('hidden');
-                    document.body.style.overflow = 'auto';
+                    if (this.id === 'cert-preview-modal') {
+                        closeCertPreview();
+                    } else {
+                        this.classList.add('hidden');
+                        document.body.style.overflow = 'auto';
+                    }
                 }
             });
         });
+
+        /* ===== ESC untuk tutup ===== */
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 const lightbox = document.getElementById('lightbox');
                 if (lightbox.classList.contains('active')) { closeLightbox(); return; }
+                const certModal = document.getElementById('cert-preview-modal');
+                if (certModal && !certModal.classList.contains('hidden')) {
+                    closeCertPreview();
+                    return;
+                }
                 document.querySelectorAll('.modal:not(.hidden)').forEach(modal => {
                     modal.classList.add('hidden');
                     document.body.style.overflow = 'auto';
