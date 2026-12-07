@@ -17,11 +17,11 @@
     <style>
         /* ===== ROOT VARIABLES ===== */
         :root {
-            --primary: #1c3f8f;
-            --primary-dark: #142f6b;
-            --primary-light: #4a6fc4;
-            --accent: #dcf23c;
-            --accent-dark: #c4d92e;
+            --primary: #2d96ad;
+            --primary-dark: #1f7a8f;
+            --primary-light: #5bb5cc;
+            --accent: #e8e485;
+            --accent-dark: #d4d06a;
             --white: #ffffff;
             --text-dark: #1a2a3a;
             --text-gray: #4a5a6a;
@@ -33,11 +33,7 @@
             --text-dark: #e8edf0;
             --text-gray: #a0b0c0;
             --white: #1a2a3a;
-            --primary: #2d96ad;
-            --primary-dark: #1f7a8f;
             --primary-light: #3d8ba0;
-            --accent: #e8e485;
-            --accent-dark: #d4d06a;
         }
 
         /* ===== BASE RESET ===== */
@@ -76,13 +72,13 @@
             width: 80%; max-width: 400px;
         }
         .mode-loader .progress-container {
-            width: 100%; height: 6px; background: rgba(28, 63, 143, 0.15);
+            width: 100%; height: 6px; background: rgba(45, 150, 173, 0.15);
             border-radius: 10px; overflow: hidden; position: relative;
         }
         [data-theme="dark"] .mode-loader .progress-container { background: rgba(255, 255, 255, 0.1); }
         .mode-loader .progress-bar {
             width: 0%; height: 100%;
-            background: linear-gradient(90deg, #1c3f8f, #dcf23c, #1c3f8f);
+            background: linear-gradient(90deg, #2d96ad, #e8e485, #2d96ad);
             background-size: 200% 100%; border-radius: 10px;
             animation: progressMove 0.8s ease-in-out infinite;
             transition: width 0.1s linear;
@@ -114,19 +110,19 @@
         .glow-text {
             color: var(--primary);
             animation: glowSwitch 3s ease-in-out infinite;
-            text-shadow: 0 0 10px rgba(28, 63, 143, 0.3);
+            text-shadow: 0 0 10px rgba(45, 150, 173, 0.3);
         }
         [data-theme="dark"] .glow-text { text-shadow: 0 0 20px rgba(45, 150, 173, 0.5); }
         @keyframes glowSwitch {
-            0% { color: #1c3f8f; text-shadow: 0 0 10px rgba(28, 63, 143, 0.35); }
-            50% { color: #dcf23c; text-shadow: 0 0 20px rgba(220, 242, 60, 0.6); }
-            100% { color: #1c3f8f; text-shadow: 0 0 10px rgba(28, 63, 143, 0.35); }
+            0% { color: #2d96ad; text-shadow: 0 0 10px rgba(45, 150, 173, 0.3); }
+            50% { color: #e8e485; text-shadow: 0 0 20px rgba(232, 228, 133, 0.5); }
+            100% { color: #2d96ad; text-shadow: 0 0 10px rgba(45, 150, 173, 0.3); }
         }
 
         /* ===== SCROLL PROGRESS ===== */
         .scroll-progress {
             position: fixed; top: 0; left: 0; width: 0%; height: 4px;
-            background: linear-gradient(90deg, #1c3f8f, #dcf23c);
+            background: linear-gradient(90deg, #2d96ad, #e8e485);
             z-index: 9999; transition: width 0.1s;
         }
 
@@ -141,9 +137,9 @@
         .navbar {
             position: fixed; top: 0; left: 0; right: 0;
             z-index: 2147483647 !important;
-            background: rgba(28, 63, 143, 0.95);
+            background: rgba(45, 150, 173, 0.95);
             backdrop-filter: blur(12px);
-            box-shadow: 0 4px 30px rgba(28, 63, 143, 0.3);
+            box-shadow: 0 4px 30px rgba(45, 150, 173, 0.3);
             padding: 0 20px; height: 60px;
             display: flex; align-items: center; justify-content: space-between;
             transition: background 0.5s ease;
@@ -213,7 +209,7 @@
             font-family: 'Inter', sans-serif;
         }
         .lang-dropdown button:hover { background: #f0f7fa; }
-        .lang-dropdown button.active { background: #e8f4f8; color: #1c3f8f; font-weight: 600; }
+        .lang-dropdown button.active { background: #e8f4f8; color: #2d96ad; font-weight: 600; }
         [data-theme="dark"] .lang-dropdown { background: #1a2a3a; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); }
         [data-theme="dark"] .lang-dropdown button { color: #e8edf0; }
         [data-theme="dark"] .lang-dropdown button:hover { background: #2a3a4a; }
@@ -319,7 +315,7 @@
 
         /* ===== TECH BADGE ===== */
         .tech-badge {
-            background-color: #e6ecfa; color: var(--primary-dark);
+            background-color: #e8f4f8; color: var(--primary-dark);
             border: 1px solid var(--primary-light);
             font-family: 'Inter', sans-serif; font-weight: 500;
             font-size: 0.55rem; letter-spacing: 0.2px; transition: all 0.5s ease;
@@ -330,17 +326,17 @@
 
         /* ===== SOCIAL ICONS ===== */
         .social-icon {
-            background-color: #dcf23c !important; color: #1a2a3a !important;
+            background-color: #e8e485 !important; color: #1a2a3a !important;
             width: 48px; height: 48px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             font-size: 1.5rem; transition: all 0.3s ease;
-            text-decoration: none; border: 2px solid #dcf23c;
+            text-decoration: none; border: 2px solid #e8e485;
         }
         .social-icon:hover {
-            background-color: #c4d92e !important;
+            background-color: #d4d06a !important;
             transform: translateY(-3px) scale(1.05);
-            box-shadow: 0 8px 25px rgba(220, 242, 60, 0.5);
-            border-color: #c4d92e;
+            box-shadow: 0 8px 25px rgba(232, 228, 133, 0.5);
+            border-color: #d4d06a;
         }
         [data-theme="dark"] .social-icon:hover { box-shadow: 0 8px 25px rgba(232, 228, 133, 0.4); }
 
@@ -370,7 +366,7 @@
         [data-theme="dark"] .project-card { box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); }
         .project-card:hover {
             transform: translateY(-8px) scale(1.02);
-            box-shadow: 0 25px 50px rgba(28, 63, 143, 0.25);
+            box-shadow: 0 25px 50px rgba(45, 150, 173, 0.25);
         }
         [data-theme="dark"] .project-card:hover { box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5); }
         .project-card .card-content {
@@ -494,14 +490,14 @@
             position: absolute; inset: 0; display: flex;
             align-items: center; justify-content: center;
             opacity: 0;
-            pointer-events: none;
+            pointer-events: none;          /* slide tidak aktif tidak bisa diklik */
             transition: opacity 0.35s ease;
             cursor: zoom-in;
             z-index: 1;
         }
         .modal-gallery .gallery-slide.active {
             opacity: 1;
-            pointer-events: auto;
+            pointer-events: auto;          /* hanya slide aktif yang bisa diklik */
             z-index: 2;
         }
         .modal-gallery .gallery-slide img {
@@ -514,7 +510,7 @@
         .modal-gallery .gallery-nav {
             position: absolute; top: 50%; transform: translateY(-50%);
             width: 38px; height: 38px; border-radius: 50%;
-            background: rgba(28, 63, 143, 0.9); color: #fff;
+            background: rgba(45, 150, 173, 0.9); color: #fff;
             border: none; cursor: pointer; z-index: 5;
             display: flex; align-items: center; justify-content: center;
             font-size: 0.95rem; transition: all 0.25s ease;
@@ -536,7 +532,7 @@
             transition: all 0.25s ease; border: none; padding: 0;
         }
         .modal-gallery .gallery-dots .dot.active {
-            background: #dcf23c; transform: scale(1.2);
+            background: #e8e485; transform: scale(1.2);
         }
 
         .modal-gallery .gallery-counter {
@@ -570,13 +566,13 @@
         }
 
         .modal-paper .btn-modal-primary {
-            background-color: #1c3f8f; color: #ffffff;
+            background-color: #2d96ad; color: #ffffff;
             padding: 8px 18px; border-radius: 8px; font-size: 0.85rem;
             font-weight: 600; transition: all 0.3s ease;
             display: inline-flex; align-items: center; gap: 6px;
             text-decoration: none; border: none; cursor: pointer;
         }
-        .modal-paper .btn-modal-primary:hover { background-color: #142f6b; transform: scale(1.05); }
+        .modal-paper .btn-modal-primary:hover { background-color: #1f7a8f; transform: scale(1.05); }
 
         /* ===== LIGHTBOX ===== */
         .lightbox {
@@ -660,7 +656,7 @@
         }
         .cv-page:hover .binder-holes span {
             border-color: var(--primary);
-            box-shadow: inset 0 0 0 2px #fefcf3, 0 0 12px rgba(28, 63, 143, 0.3);
+            box-shadow: inset 0 0 0 2px #fefcf3, 0 0 12px rgba(45, 150, 173, 0.3);
         }
         [data-theme="dark"] .cv-page:hover .binder-holes span {
             box-shadow: inset 0 0 0 2px #2a2418, 0 0 12px rgba(45, 150, 173, 0.3);
@@ -775,13 +771,13 @@
             display: inline-flex; align-items: center; gap: 6px;
             border: none; cursor: pointer; text-decoration: none;
             position: relative; z-index: 3; font-family: 'Inter', sans-serif;
-            letter-spacing: 0.3px; box-shadow: 0 3px 12px rgba(28, 63, 143, 0.3);
+            letter-spacing: 0.3px; box-shadow: 0 3px 12px rgba(45, 150, 173, 0.3);
         }
         .cv-page .btn-download i { font-size: 0.85rem; transition: transform 0.3s ease; }
         .cv-page .btn-download:hover {
             background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
             transform: translateY(-2px) scale(1.05);
-            box-shadow: 0 6px 20px rgba(28, 63, 143, 0.5);
+            box-shadow: 0 6px 20px rgba(45, 150, 173, 0.5);
         }
         .cv-page .btn-download:hover i {
             transform: translateY(2px); animation: bounceDown 0.6s ease infinite;
@@ -932,7 +928,7 @@
                     Hallo, Saya <span class="glow-text">Tiaz Febia Sakes</span>
                 </h1>
                 <p class="text-gray-700 mb-8 leading-relaxed font-body max-w-2xl mx-auto text-center">
-                    Saya adalah pengembang web generasi baru, dengan spesialisasi dalam membangun aplikasi web yang dinamis melalui pemanfaatan teknologi modern.
+                    Saya adalah pengembang web junior, dengan spesialisasi dalam membangun aplikasi web yang dinamis melalui pemanfaatan teknologi modern.
                 </p>
                 <div class="flex flex-wrap justify-center gap-3">
                     <a href="#portfolio" class="btn-primary text-white px-6 py-2.5 rounded-full font-medium inline-block text-sm">Lihat Portofolio</a>
@@ -959,6 +955,7 @@
                             Saya adalah seorang pengembang web junior yang berdedikasi dalam merancang dan membangun program web yang fungsional, efisien, dan siap pakai. Saya terbiasa memanfaatkan teknologi secara produktif untuk mempercepat proses pengembangan tanpa mengurangi kualitas sistem yang dibangun.
                         </p>
                         <div class="flex flex-wrap justify-start gap-2">
+                            <span class="tech-badge px-3 py-1 rounded-full">HTML</span>
                             <span class="tech-badge px-3 py-1 rounded-full">PHP</span>
                             <span class="tech-badge px-3 py-1 rounded-full">Laravel</span>
                             <span class="tech-badge px-3 py-1 rounded-full">MySQL</span>
@@ -1122,8 +1119,8 @@
                                 <img src="images/sertifikatku.jpeg" alt="Sertifikat & Pelatihan">
                             </div>
                             <div class="p-4 flex flex-col flex-grow">
-                                <h4 class="font-bold text-gray-800 font-heading text-lg">Sertifikat &amp; Pelatihan</h4>
-                                <p class="text-gray-600 text-sm mb-2 flex-grow line-clamp-2 font-body">Kumpulan sertifikat kompetensi</p>
+                                <h4 class="font-bold text-gray-800 font-heading text-lg">Sertifikat</h4>
+                                <p class="text-gray-600 text-sm mb-2 flex-grow line-clamp-2 font-body">Kumpulan sertifikat pelatihan & kompetensi</p>
                                 <div class="flex flex-wrap gap-1 mb-3">
                                     <span class="tech-badge px-2 py-0.5 rounded-full">Sertifikat</span>
                                     <span class="tech-badge px-2 py-0.5 rounded-full">Kompetensi</span>
@@ -1866,7 +1863,7 @@
             e.preventDefault();
             formStatus.classList.remove('hidden');
             formStatus.textContent = 'Mengirim pesan...';
-            formStatus.style.color = '#1c3f8f';
+            formStatus.style.color = '#2d96ad';
             submitBtn.disabled = true;
             submitBtn.textContent = 'Mengirim...';
             try {
