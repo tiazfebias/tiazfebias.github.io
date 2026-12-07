@@ -617,19 +617,30 @@
         }
         [data-theme="dark"] .cert-card:hover { box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5); border-color: var(--primary); }
 
+        /* === FIX: Gambar sertifikat memenuhi seluruh area tanpa sisa/letterbox ===
+           - object-fit: cover  -> gambar mengisi penuh wrapper, tidak ada ruang kosong
+           - object-position: center -> fokus ke tengah gambar
+           - padding: 0, display: block -> hilangkan gap inline
+        */
         .cert-card .cert-image-wrapper {
             width: 100%;
-            aspect-ratio: 4 / 3;
+            aspect-ratio: 16 / 9;
             background: #e9eef3;
-            display: flex; align-items: center; justify-content: center;
+            display: block;
             overflow: hidden; position: relative;
+            padding: 0;
+            margin: 0;
+            line-height: 0;
         }
         [data-theme="dark"] .cert-card .cert-image-wrapper { background: #0a1a2a; }
         .cert-card .cert-image-wrapper img {
-            width: 100%; height: 100%;
-            object-fit: contain;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
             transition: transform 0.5s ease;
             display: block;
+            border: 0;
         }
         .cert-card:hover .cert-image-wrapper img { transform: scale(1.05); }
 
@@ -658,13 +669,15 @@
         }
         [data-theme="dark"] .cert-card .cert-sub { color: #a0b0c0; }
 
+        /* Tombol sertifikat menjorok ke kiri */
         .cert-card .cert-actions {
             display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap;
+            justify-content: flex-start;
         }
         .cert-card .cert-btn {
-            flex: 1; min-width: 0;
+            flex: 0 0 auto; min-width: 0;
             display: inline-flex; align-items: center; justify-content: center;
-            gap: 5px; padding: 6px 8px; border-radius: 8px;
+            gap: 5px; padding: 6px 12px; border-radius: 8px;
             font-size: 0.72rem; font-weight: 600; font-family: 'Inter', sans-serif;
             transition: all 0.3s ease; cursor: pointer; text-decoration: none;
             border: none; white-space: nowrap;
@@ -1172,7 +1185,7 @@
                                             <i class="fab fa-google-drive"></i> G-Drive
                                         </a>
                                     </div>
-                                    <button onclick="openModal('project-0')" class="btn-primary text-white text-[10px] px-2 py-1 rounded-lg transition whitespace-nowrap flex-shrink-0">
+                                    <button onclick="openModal('project-0')" class="btn-accent text-[10px] px-2 py-1 rounded-lg transition whitespace-nowrap flex-shrink-0">
                                         <i class="fas fa-search"></i> Details
                                     </button>
                                 </div>
@@ -1205,7 +1218,7 @@
                                             <i class="fab fa-google-drive"></i> G-Drive
                                         </a>
                                     </div>
-                                    <button onclick="openModal('project-1')" class="btn-primary text-white text-[10px] px-2 py-1 rounded-lg transition whitespace-nowrap flex-shrink-0">
+                                    <button onclick="openModal('project-1')" class="btn-accent text-[10px] px-2 py-1 rounded-lg transition whitespace-nowrap flex-shrink-0">
                                         <i class="fas fa-search"></i> Details
                                     </button>
                                 </div>
@@ -1238,7 +1251,7 @@
                                             <i class="fab fa-google-drive"></i> G-Drive
                                         </a>
                                     </div>
-                                    <button onclick="openModal('project-2')" class="btn-primary text-white text-[10px] px-2 py-1 rounded-lg transition whitespace-nowrap flex-shrink-0">
+                                    <button onclick="openModal('project-2')" class="btn-accent text-[10px] px-2 py-1 rounded-lg transition whitespace-nowrap flex-shrink-0">
                                         <i class="fas fa-search"></i> Details
                                     </button>
                                 </div>
@@ -1272,7 +1285,7 @@
                                             <i class="fab fa-google-drive"></i> G-Drive
                                         </a>
                                     </div>
-                                    <button onclick="openModal('project-4')" class="btn-primary text-white text-[10px] px-2 py-1 rounded-lg transition whitespace-nowrap flex-shrink-0">
+                                    <button onclick="openModal('project-4')" class="btn-accent text-[10px] px-2 py-1 rounded-lg transition whitespace-nowrap flex-shrink-0">
                                         <i class="fas fa-search"></i> Details
                                     </button>
                                 </div>
@@ -1293,7 +1306,7 @@
                     <p class="text-gray-600 mt-4 font-body">Kumpulan sertifikat kompetensi & sertifikat pelatihan yang telah saya peroleh</p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
                     <!-- CERT 1: Database Specialist -->
                     <div class="cert-card fade-in" style="transition-delay: 0.1s;">
@@ -2025,203 +2038,187 @@
                 if (link.getAttribute('href') === '#' + current) { link.classList.add('active'); }
             });
         });
-        document.querySelectorAll('#navLinks a').forEach(link => {
-            link.addEventListener('click', () => {
-                document.getElementById('navLinks').classList.remove('open');
-            });
+
+        /* ===== SCROLL PROGRESS ===== */
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            document.getElementById('scrollProgress').style.width = progress + '%';
         });
 
-        /* ===== SCROLL PROGRESS BAR ===== */
-        window.addEventListener('scroll', function() {
-            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const scrolled = (winScroll / height) * 100;
-            document.getElementById('scrollProgress').style.width = scrolled + '%';
-        });
-
-        /* ===== FADE IN ON SCROLL ===== */
+        /* ===== FADE IN ANIMATION ===== */
         const fadeElements = document.querySelectorAll('.fade-in');
-        const observer = new IntersectionObserver((entries) => {
+        const fadeObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
-                if (entry.isIntersecting) { entry.target.classList.add('visible'); }
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    fadeObserver.unobserve(entry.target);
+                }
             });
-        }, { threshold: 0.2 });
-        fadeElements.forEach(el => observer.observe(el));
+        }, { threshold: 0.1 });
+        fadeElements.forEach(el => fadeObserver.observe(el));
 
-        /* ===== MODAL ===== */
+        /* ===== MODAL PROJECT ===== */
         function openModal(id) {
             const modal = document.getElementById(id);
+            if (!modal) return;
             modal.classList.remove('hidden');
+            modal.style.opacity = '0';
             document.body.style.overflow = 'hidden';
-            const gallery = modal.querySelector('.modal-gallery');
-            if (gallery) updateGallery(gallery, 0);
+            requestAnimationFrame(() => {
+                modal.style.opacity = '1';
+            });
+            setTimeout(() => {
+                const gallery = modal.querySelector('.modal-gallery');
+                if (gallery) { updateGallery(gallery, 0); }
+            }, 100);
         }
+
         function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.add('hidden');
             document.body.style.overflow = 'auto';
         }
 
-        /* ===== SERTIFIKAT PDF PREVIEW (PDF.js - UNIVERSAL) ===== */
-        let currentPdfRenderTask = null;
-
-        function openCertPreview(pdfUrl, title) {
-            const modal = document.getElementById('cert-preview-modal');
-            const titleEl = document.getElementById('certPreviewTitle');
-            const container = document.getElementById('pdfCanvasContainer');
-            const loadingEl = document.getElementById('pdfLoading');
-            const fallback = document.getElementById('certPreviewFallback');
-            const fallbackOpen = document.getElementById('certFallbackOpen');
-            const downloadBtn = document.getElementById('certPreviewDownload');
-            const openTabBtn = document.getElementById('certPreviewOpenTab');
-
-            // Reset
-            container.innerHTML = '';
-            loadingEl.classList.remove('hide');
-            fallback.classList.remove('show');
-            titleEl.textContent = title || 'Sertifikat';
-            fallbackOpen.href = pdfUrl;
-            downloadBtn.href = pdfUrl;
-            openTabBtn.href = pdfUrl;
-
-            // Buka modal dulu
-            modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-
-            // Jika PDF.js tidak tersedia, langsung tampilkan fallback
-            if (!window.pdfjsLib) {
-                loadingEl.classList.add('hide');
-                fallback.classList.add('show');
-                return;
-            }
-
-            // Render dengan PDF.js
-            const loadingTask = pdfjsLib.getDocument(pdfUrl);
-            loadingTask.promise.then(function(pdf) {
-                loadingEl.classList.add('hide');
-                const containerWidth = container.clientWidth || 800;
-                const basePadding = 24; // padding kiri-kanan
-                const availableWidth = Math.max(containerWidth - basePadding, 260);
-
-                // Loop halaman
-                let renderChain = Promise.resolve();
-                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-                    renderChain = renderChain.then(() => {
-                        return pdf.getPage(pageNum).then(function(page) {
-                            const unscaled = page.getViewport({ scale: 1 });
-                            const scale = availableWidth / unscaled.width;
-                            const viewport = page.getViewport({ scale: scale });
-
-                            const canvas = document.createElement('canvas');
-                            const ctx = canvas.getContext('2d');
-                            // Gunakan devicePixelRatio agar tajam
-                            const dpr = window.devicePixelRatio || 1;
-                            canvas.width = viewport.width * dpr;
-                            canvas.height = viewport.height * dpr;
-                            canvas.style.width = viewport.width + 'px';
-                            canvas.style.height = viewport.height + 'px';
-                            ctx.scale(dpr, dpr);
-
-                            container.appendChild(canvas);
-
-                            return page.render({
-                                canvasContext: ctx,
-                                viewport: viewport
-                            }).promise;
-                        });
-                    });
-                }
-                return renderChain;
-            }).catch(function(err) {
-                console.error('PDF.js error:', err);
-                loadingEl.classList.add('hide');
-                fallback.classList.add('show');
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) { closeModal(modal.id); }
             });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const openModals = document.querySelectorAll('.modal:not(.hidden)');
+                openModals.forEach(modal => closeModal(modal.id));
+                closeLightbox();
+                closeCertPreview();
+            }
+            const openModalEl = document.querySelector('.modal:not(.hidden)');
+            if (openModalEl && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+                const gallery = openModalEl.querySelector('.modal-gallery');
+                if (gallery) {
+                    const slides = gallery.querySelectorAll('.gallery-slide');
+                    if (slides.length > 1) {
+                        const current = parseInt(gallery.dataset.index || '0', 10);
+                        updateGallery(gallery, current + (e.key === 'ArrowRight' ? 1 : -1));
+                    }
+                }
+            }
+        });
+
+        /* ===== CERT PREVIEW (PDF.js) ===== */
+        let certPreviewModal = document.getElementById('cert-preview-modal');
+        let certPreviewTitle = document.getElementById('certPreviewTitle');
+        let pdfCanvasContainer = document.getElementById('pdfCanvasContainer');
+        let pdfLoading = document.getElementById('pdfLoading');
+        let certPreviewFallback = document.getElementById('certPreviewFallback');
+        let certPreviewDownload = document.getElementById('certPreviewDownload');
+        let certPreviewOpenTab = document.getElementById('certPreviewOpenTab');
+        let certFallbackOpen = document.getElementById('certFallbackOpen');
+        let currentPdfUrl = '';
+
+        async function openCertPreview(pdfUrl, title) {
+            currentPdfUrl = pdfUrl;
+            certPreviewTitle.textContent = title || 'Sertifikat';
+            certPreviewDownload.href = pdfUrl;
+            certPreviewOpenTab.href = pdfUrl;
+            certFallbackOpen.href = pdfUrl;
+            pdfCanvasContainer.innerHTML = '';
+            pdfLoading.classList.remove('hide');
+            certPreviewFallback.classList.remove('show');
+            certPreviewModal.classList.remove('hidden');
+            certPreviewModal.style.opacity = '0';
+            document.body.style.overflow = 'hidden';
+            requestAnimationFrame(() => { certPreviewModal.style.opacity = '1'; });
+
+            try {
+                if (typeof pdfjsLib === 'undefined') { throw new Error('PDF.js tidak termuat'); }
+                const loadingTask = pdfjsLib.getDocument(pdfUrl);
+                const pdf = await loadingTask.promise;
+                pdfLoading.classList.add('hide');
+
+                const containerWidth = pdfCanvasContainer.clientWidth || 600;
+
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const viewport = page.getViewport({ scale: 1 });
+                    const scale = Math.min(containerWidth / viewport.width, 2);
+                    const scaledViewport = page.getViewport({ scale: scale });
+
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    canvas.width = scaledViewport.width;
+                    canvas.height = scaledViewport.height;
+
+                    await page.render({ canvasContext: context, viewport: scaledViewport }).promise;
+                    pdfCanvasContainer.appendChild(canvas);
+                }
+            } catch (err) {
+                console.error('PDF preview error:', err);
+                pdfLoading.classList.add('hide');
+                certPreviewFallback.classList.add('show');
+            }
         }
 
         function closeCertPreview() {
-            const modal = document.getElementById('cert-preview-modal');
-            modal.classList.add('hidden');
-            // Bersihkan canvas
-            const container = document.getElementById('pdfCanvasContainer');
-            container.innerHTML = '';
-            const loadingEl = document.getElementById('pdfLoading');
-            loadingEl.classList.add('hide');
-            document.getElementById('certPreviewFallback').classList.remove('show');
+            certPreviewModal.classList.add('hidden');
+            pdfCanvasContainer.innerHTML = '';
             document.body.style.overflow = 'auto';
         }
 
-        /* ===== Klik backdrop untuk tutup modal ===== */
-        document.querySelectorAll('.modal').forEach(modal => {
-            modal.addEventListener('click', function(e) {
-                if (e.target === this) {
-                    if (this.id === 'cert-preview-modal') {
-                        closeCertPreview();
-                    } else {
-                        this.classList.add('hidden');
-                        document.body.style.overflow = 'auto';
-                    }
-                }
-            });
+        document.getElementById('cert-preview-modal').addEventListener('click', function(e) {
+            if (e.target === this) { closeCertPreview(); }
         });
 
-        /* ===== ESC untuk tutup ===== */
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                const lightbox = document.getElementById('lightbox');
-                if (lightbox.classList.contains('active')) { closeLightbox(); return; }
-                const certModal = document.getElementById('cert-preview-modal');
-                if (certModal && !certModal.classList.contains('hidden')) {
-                    closeCertPreview();
+        /* ===== FORM SUBMIT ===== */
+        const contactForm = document.getElementById('contactForm');
+        if (contactForm) {
+            contactForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const submitBtn = document.getElementById('submitBtn');
+                const formStatus = document.getElementById('formStatus');
+                const formName = document.getElementById('formName').value.trim();
+                const formEmail = document.getElementById('formEmail').value.trim();
+                const formMessage = document.getElementById('formMessage').value.trim();
+
+                if (!formName || !formEmail || !formMessage || formMessage.length < 10) {
+                    formStatus.textContent = '⚠️ Mohon isi semua kolom dengan benar (pesan minimal 10 karakter).';
+                    formStatus.className = 'text-sm text-center text-red-500';
+                    formStatus.classList.remove('hidden');
                     return;
                 }
-                document.querySelectorAll('.modal:not(.hidden)').forEach(modal => {
-                    modal.classList.add('hidden');
-                    document.body.style.overflow = 'auto';
-                });
-            }
-        });
 
-        /* ===== FORM HANDLER ===== */
-        const contactForm = document.getElementById('contactForm');
-        const formName = document.getElementById('formName');
-        const formEmail = document.getElementById('formEmail');
-        const formMessage = document.getElementById('formMessage');
-        const submitBtn = document.getElementById('submitBtn');
-        const formStatus = document.getElementById('formStatus');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Mengirim...';
+                formStatus.classList.add('hidden');
 
-        contactForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            formStatus.classList.remove('hidden');
-            formStatus.textContent = 'Mengirim pesan...';
-            formStatus.style.color = '#2d96ad';
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Mengirim...';
-            try {
-                const formData = new FormData(this);
-                const response = await fetch(this.action, {
-                    method: 'POST', body: formData,
-                    headers: { 'Accept': 'application/json' }
-                });
-                if (response.ok) {
-                    formName.value = ''; formEmail.value = ''; formMessage.value = '';
-                    formStatus.textContent = '✅ Pesan berhasil dikirim!';
-                    formStatus.style.color = '#22c55e';
-                    formStatus.classList.remove('hidden');
-                    setTimeout(() => { formStatus.classList.add('hidden'); }, 5000);
-                } else {
+                try {
+                    const formData = new FormData(contactForm);
+                    const response = await fetch(contactForm.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    if (response.ok) {
+                        formStatus.textContent = '✅ Pesan berhasil dikirim! Terima kasih.';
+                        formStatus.className = 'text-sm text-center text-green-600';
+                        formStatus.classList.remove('hidden');
+                        contactForm.reset();
+                    } else {
+                        throw new Error('Gagal mengirim');
+                    }
+                } catch (error) {
                     formStatus.textContent = '❌ Gagal mengirim pesan. Silakan coba lagi.';
-                    formStatus.style.color = '#ef4444';
+                    formStatus.className = 'text-sm text-center text-red-500';
                     formStatus.classList.remove('hidden');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Kirim Pesan 📩';
                 }
-            } catch (error) {
-                formStatus.textContent = '❌ Terjadi kesalahan. Silakan coba lagi.';
-                formStatus.style.color = '#ef4444';
-                formStatus.classList.remove('hidden');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Kirim Pesan 📩';
-            }
-        });
+            });
+        }
     </script>
 
 </body>
