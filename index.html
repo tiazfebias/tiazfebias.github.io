@@ -617,11 +617,6 @@
         }
         [data-theme="dark"] .cert-card:hover { box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5); border-color: var(--primary); }
 
-        /* === FIX: Gambar sertifikat memenuhi seluruh area tanpa sisa/letterbox ===
-           - object-fit: cover  -> gambar mengisi penuh wrapper, tidak ada ruang kosong
-           - object-position: center -> fokus ke tengah gambar
-           - padding: 0, display: block -> hilangkan gap inline
-        */
         .cert-card .cert-image-wrapper {
             width: 100%;
             aspect-ratio: 16 / 9;
@@ -669,10 +664,15 @@
         }
         [data-theme="dark"] .cert-card .cert-sub { color: #a0b0c0; }
 
-        /* Tombol sertifikat menjorok ke kiri */
+        /* === Tombol sertifikat: kiri-kanan (horizontal) di SEMUA ukuran layar === */
         .cert-card .cert-actions {
-            display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap;
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: auto;
             justify-content: flex-start;
+            align-items: center;
         }
         .cert-card .cert-btn {
             flex: 0 0 auto; min-width: 0;
@@ -1021,6 +1021,18 @@
             .social-icon { width: 40px; height: 40px; font-size: 1.2rem; }
             .lang-btn { padding: 4px 8px; font-size: 0.68rem; }
             .lang-btn .flag { font-size: 0.8rem; }
+
+            /* Pastikan tombol sertifikat tetap kiri-kanan di tablet/HP */
+            .cert-card .cert-actions {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: flex-start;
+            }
+            .cert-card .cert-btn {
+                flex: 0 0 auto;
+                font-size: 0.68rem;
+                padding: 5px 10px;
+            }
         }
 
         @media (max-width: 480px) {
@@ -1038,9 +1050,21 @@
             .lang-btn .flag { font-size: 0.75rem; }
             .modal-gallery .gallery-dots { padding: 3px 8px; gap: 6px; }
             .modal-gallery .gallery-dots .dot { width: 7px; height: 7px; }
-            .cert-card .cert-actions { flex-direction: column; }
             .cert-preview-frame { height: 50vh; min-height: 260px; }
             .cert-preview-frame #pdfCanvasContainer { padding: 6px; gap: 6px; }
+
+            /* === FIX: tombol sertifikat TETAP kiri-kanan di HP (jangan column) === */
+            .cert-card .cert-actions {
+                flex-direction: row !important;
+                flex-wrap: wrap;
+                justify-content: flex-start;
+                gap: 6px;
+            }
+            .cert-card .cert-btn {
+                flex: 0 0 auto;
+                font-size: 0.65rem;
+                padding: 5px 9px;
+            }
         }
     </style>
 </head>
