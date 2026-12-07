@@ -14,6 +14,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
+    <!-- ===== PDF.js (untuk preview PDF lintas browser) ===== -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
     <style>
         /* ===== ROOT VARIABLES ===== */
         :root {
@@ -679,7 +682,7 @@
             background-color: var(--accent-dark); transform: scale(1.05);
         }
 
-        /* ===== CERTIFICATE PDF PREVIEW MODAL ===== */
+        /* ===== CERTIFICATE PDF PREVIEW MODAL (PDF.js) ===== */
         .cert-preview-modal .modal-paper {
             max-width: 900px;
         }
@@ -690,10 +693,49 @@
             border: 1px solid #d0d8e0;
         }
         [data-theme="dark"] .cert-preview-frame { background: #0a1a2a; border-color: #2a3a4a; }
-        .cert-preview-frame iframe,
-        .cert-preview-frame object {
-            width: 100%; height: 100%; border: none; display: block;
+
+        /* Container canvas PDF.js */
+        .cert-preview-frame #pdfCanvasContainer {
+            width: 100%; height: 100%;
+            overflow-y: auto; overflow-x: auto;
+            padding: 12px;
+            display: flex; flex-direction: column;
+            align-items: center; gap: 10px;
+            -webkit-overflow-scrolling: touch;
         }
+        .cert-preview-frame #pdfCanvasContainer canvas {
+            display: block;
+            max-width: 100%;
+            height: auto !important;
+            border-radius: 4px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            background: #fff;
+        }
+        [data-theme="dark"] .cert-preview-frame #pdfCanvasContainer canvas {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Indikator loading PDF */
+        .pdf-loading {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 12px; z-index: 3;
+            background: rgba(255, 255, 255, 0.85);
+            color: #1a2a3a;
+            font-family: 'Inter', sans-serif;
+        }
+        [data-theme="dark"] .pdf-loading { background: rgba(15, 26, 36, 0.85); color: #e8edf0; }
+        .pdf-loading.hide { display: none; }
+        .pdf-loading .spinner {
+            width: 38px; height: 38px;
+            border: 3px solid rgba(45, 150, 173, 0.25);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
         /* Fallback jika PDF tidak bisa tampil */
         .cert-preview-fallback {
             display: none;
@@ -704,6 +746,7 @@
             background: rgba(255, 255, 255, 0.92);
             color: #1a2a3a;
             font-family: 'Inter', sans-serif;
+            z-index: 4;
         }
         [data-theme="dark"] .cert-preview-fallback { background: rgba(15, 26, 36, 0.92); color: #e8edf0; }
         .cert-preview-fallback.show { display: flex; }
@@ -943,6 +986,7 @@
             .modal-gallery .gallery-nav.next { right: 6px; }
 
             .cert-preview-frame { height: 60vh; min-height: 320px; }
+            .cert-preview-frame #pdfCanvasContainer { padding: 8px; gap: 8px; }
 
             .cv-book { flex-direction: column; align-items: center; gap: 30px; max-width: 340px; }
             .cv-book::before { display: none; }
@@ -983,6 +1027,7 @@
             .modal-gallery .gallery-dots .dot { width: 7px; height: 7px; }
             .cert-card .cert-actions { flex-direction: column; }
             .cert-preview-frame { height: 50vh; min-height: 260px; }
+            .cert-preview-frame #pdfCanvasContainer { padding: 6px; gap: 6px; }
         }
     </style>
 </head>
@@ -1243,7 +1288,7 @@
         <section id="certificates" class="section section-alt">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
                 <div class="text-center mb-12">
-                    <h2 class="text-3xl font-bold text-gray-800 font-heading">Sertifikat <span class="text-primary">Pelatihan & Kompetensi</span></h2>
+                    <h2 class="text-3xl font-bold text-gray-800 font-heading">Serti<span class="text-primary">fikat</span></h2>
                     <div class="w-20 h-1 bg-primary mx-auto mt-2 rounded"></div>
                     <p class="text-gray-600 mt-4 font-body">Kumpulan sertifikat kompetensi & sertifikat pelatihan yang telah saya peroleh</p>
                 </div>
@@ -1622,7 +1667,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL SERTIFIKAT PDF (DINAMIS) -->
+    <!-- MODAL SERTIFIKAT PDF (DINAMIS - PDF.js) -->
     <!-- ===================================================================== -->
     <div id="cert-preview-modal" class="modal cert-preview-modal hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="modal-paper animate-modal">
@@ -1635,7 +1680,16 @@
                 </div>
 
                 <div class="cert-preview-frame" id="certPreviewFrame">
-                    <!-- Konten PDF di-inject lewat JS: iframe/object + fallback -->
+                    <!-- Container PDF.js -->
+                    <div id="pdfCanvasContainer"></div>
+
+                    <!-- Indikator loading -->
+                    <div class="pdf-loading" id="pdfLoading">
+                        <div class="spinner"></div>
+                        <span style="font-size:0.85rem;font-weight:500;">Memuat PDF...</span>
+                    </div>
+
+                    <!-- Fallback jika PDF tidak bisa ditampilkan -->
                     <div class="cert-preview-fallback" id="certPreviewFallback">
                         <i class="fas fa-file-pdf"></i>
                         <p>Preview PDF tidak dapat ditampilkan di browser ini.</p>
@@ -1644,8 +1698,6 @@
                         </a>
                     </div>
                 </div>
-
-                <p class="modal-desc" id="certPreviewDesc" style="display:none;"></p>
 
                 <div class="modal-actions">
                     <a id="certPreviewDownload" href="#" download class="btn-modal-primary">
@@ -1673,6 +1725,11 @@
 
     <!-- ===== JAVASCRIPT ===== -->
     <script>
+        /* ===== KONFIGURASI PDF.js ===== */
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
         /* ===== HAPUS GOOGLE TRANSLATE BANNER ===== */
         function removeGoogleTranslateBanner() {
             const iframes = document.querySelectorAll('iframe.goog-te-banner-frame, iframe.skiptranslate, body > iframe, iframe[src*="translate.google"]');
@@ -2004,57 +2061,92 @@
             document.body.style.overflow = 'auto';
         }
 
-        /* ===== SERTIFIKAT PDF PREVIEW (DINAMIS) ===== */
+        /* ===== SERTIFIKAT PDF PREVIEW (PDF.js - UNIVERSAL) ===== */
+        let currentPdfRenderTask = null;
+
         function openCertPreview(pdfUrl, title) {
             const modal = document.getElementById('cert-preview-modal');
             const titleEl = document.getElementById('certPreviewTitle');
-            const frame = document.getElementById('certPreviewFrame');
+            const container = document.getElementById('pdfCanvasContainer');
+            const loadingEl = document.getElementById('pdfLoading');
             const fallback = document.getElementById('certPreviewFallback');
             const fallbackOpen = document.getElementById('certFallbackOpen');
             const downloadBtn = document.getElementById('certPreviewDownload');
             const openTabBtn = document.getElementById('certPreviewOpenTab');
 
-            // Reset isi frame
-            frame.querySelectorAll('iframe, object').forEach(el => el.remove());
+            // Reset
+            container.innerHTML = '';
+            loadingEl.classList.remove('hide');
             fallback.classList.remove('show');
-
             titleEl.textContent = title || 'Sertifikat';
             fallbackOpen.href = pdfUrl;
             downloadBtn.href = pdfUrl;
             openTabBtn.href = pdfUrl;
 
-            // Buat iframe untuk menampilkan PDF
-            const iframe = document.createElement('iframe');
-            iframe.src = pdfUrl;
-            iframe.title = 'Preview PDF - ' + (title || 'Sertifikat');
-            iframe.loading = 'lazy';
-            // Tambahkan parameter #view=FitH agar PDF pas lebar (hanya berpengaruh di Chrome/Edge)
-            iframe.src = pdfUrl + '#view=FitH&toolbar=1';
-            frame.insertBefore(iframe, fallback);
-
-            // Setelah delay, cek apakah iframe memuat konten (heuristik sederhana)
-            // Jika browser tidak mendukung (mis. iOS Safari tanpa plugin), tampilkan fallback
-            let loaded = false;
-            iframe.addEventListener('load', () => { loaded = true; });
-            setTimeout(() => {
-                // Jika masih belum load atau tinggi iframe 0, tampilkan fallback
-                if (!loaded || iframe.clientHeight === 0) {
-                    fallback.classList.add('show');
-                }
-            }, 1500);
-
+            // Buka modal dulu
             modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
+
+            // Jika PDF.js tidak tersedia, langsung tampilkan fallback
+            if (!window.pdfjsLib) {
+                loadingEl.classList.add('hide');
+                fallback.classList.add('show');
+                return;
+            }
+
+            // Render dengan PDF.js
+            const loadingTask = pdfjsLib.getDocument(pdfUrl);
+            loadingTask.promise.then(function(pdf) {
+                loadingEl.classList.add('hide');
+                const containerWidth = container.clientWidth || 800;
+                const basePadding = 24; // padding kiri-kanan
+                const availableWidth = Math.max(containerWidth - basePadding, 260);
+
+                // Loop halaman
+                let renderChain = Promise.resolve();
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    renderChain = renderChain.then(() => {
+                        return pdf.getPage(pageNum).then(function(page) {
+                            const unscaled = page.getViewport({ scale: 1 });
+                            const scale = availableWidth / unscaled.width;
+                            const viewport = page.getViewport({ scale: scale });
+
+                            const canvas = document.createElement('canvas');
+                            const ctx = canvas.getContext('2d');
+                            // Gunakan devicePixelRatio agar tajam
+                            const dpr = window.devicePixelRatio || 1;
+                            canvas.width = viewport.width * dpr;
+                            canvas.height = viewport.height * dpr;
+                            canvas.style.width = viewport.width + 'px';
+                            canvas.style.height = viewport.height + 'px';
+                            ctx.scale(dpr, dpr);
+
+                            container.appendChild(canvas);
+
+                            return page.render({
+                                canvasContext: ctx,
+                                viewport: viewport
+                            }).promise;
+                        });
+                    });
+                }
+                return renderChain;
+            }).catch(function(err) {
+                console.error('PDF.js error:', err);
+                loadingEl.classList.add('hide');
+                fallback.classList.add('show');
+            });
         }
 
         function closeCertPreview() {
             const modal = document.getElementById('cert-preview-modal');
             modal.classList.add('hidden');
-            // Bersihkan iframe agar PDF berhenti loading
-            const frame = document.getElementById('certPreviewFrame');
-            frame.querySelectorAll('iframe, object').forEach(el => el.remove());
-            const fallback = document.getElementById('certPreviewFallback');
-            fallback.classList.remove('show');
+            // Bersihkan canvas
+            const container = document.getElementById('pdfCanvasContainer');
+            container.innerHTML = '';
+            const loadingEl = document.getElementById('pdfLoading');
+            loadingEl.classList.add('hide');
+            document.getElementById('certPreviewFallback').classList.remove('show');
             document.body.style.overflow = 'auto';
         }
 
