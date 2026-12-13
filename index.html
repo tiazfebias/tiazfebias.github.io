@@ -183,6 +183,63 @@
             background: #fff; border-radius: 4px; transition: 0.3s;
         }
 
+        /* ===== REAL TIME CLOCK (DI BAWAH NAVBAR) ===== */
+        .realtime-bar {
+            position: fixed;
+            top: 60px; /* tepat di bawah navbar */
+            right: 0;
+            z-index: 2147483000;
+            padding: 4px 14px 5px;
+            background: rgba(45, 150, 173, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom-left-radius: 10px;
+            box-shadow: 0 4px 15px rgba(45, 150, 173, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            color: #ffffff;
+            transition: background 0.5s ease, color 0.5s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        [data-theme="dark"] .realtime-bar {
+            background: rgba(15, 26, 36, 0.88);
+            color: #e8edf0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+        .realtime-bar i {
+            font-size: 0.65rem;
+            opacity: 0.85;
+        }
+        .realtime-bar .rt-time {
+            color: var(--accent);
+            font-weight: 600;
+            margin-left: 2px;
+        }
+        [data-theme="dark"] .realtime-bar .rt-time {
+            color: #e8e485;
+        }
+        @media (max-width: 768px) {
+            .realtime-bar {
+                top: 60px;
+                font-size: 0.6rem;
+                padding: 3px 10px 4px;
+            }
+            .realtime-bar i { font-size: 0.55rem; }
+        }
+        @media (max-width: 480px) {
+            .realtime-bar {
+                font-size: 0.55rem;
+                padding: 2px 8px 3px;
+                gap: 4px;
+            }
+            .realtime-bar i { display: none; }
+        }
+
         /* ===== LANGUAGE SELECTOR ===== */
         .lang-selector { position: relative; flex-shrink: 0; }
         .lang-btn {
@@ -1123,6 +1180,12 @@
         </div>
     </nav>
 
+    <!-- ===== REAL TIME CLOCK (DI BAWAH NAVBAR) ===== -->
+    <div class="realtime-bar" id="realtimeBar" translate="no">
+        <i class="fas fa-clock"></i>
+        <span id="realtimeText">Memuat...</span>
+    </div>
+
     <!-- ===== CONTENT ===== -->
     <main>
 
@@ -1767,6 +1830,26 @@
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
+        /* ===== REAL TIME CLOCK ===== */
+        function updateRealtimeClock() {
+            const now = new Date();
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const dayName = days[now.getDay()];
+            const day = now.getDate();
+            const month = months[now.getMonth()];
+            const year = now.getFullYear();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const el = document.getElementById('realtimeText');
+            if (el) {
+                el.textContent = `${dayName}, ${day} ${month} ${year} — ${hours}:${minutes}:${seconds}`;
+            }
+        }
+        updateRealtimeClock();
+        setInterval(updateRealtimeClock, 1000);
+
         /* ===== HAPUS GOOGLE TRANSLATE BANNER ===== */
         function removeGoogleTranslateBanner() {
             const iframes = document.querySelectorAll('iframe.goog-te-banner-frame, iframe.skiptranslate, body > iframe, iframe[src*="translate.google"]');
@@ -2034,216 +2117,191 @@
             }
             setTimeout(removeGoogleTranslateBanner, 100);
             setTimeout(removeGoogleTranslateBanner, 500);
-            setTimeout(removeGoogleTranslateBanner, 1000);
         }
-        window.addEventListener('load', function() {
-            const savedLang = localStorage.getItem('lang');
-            if (savedLang && savedLang !== 'id') {
-                setTimeout(() => { changeLanguage(savedLang); }, 1000);
-            }
+
+        /* ===== NAVIGATION ACTIVE STATE ===== */
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', function() {
+                document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
         });
 
-        /* ===== MOBILE MENU TOGGLE ===== */
-        document.getElementById('hamburger').addEventListener('click', function() {
-            document.getElementById('navLinks').classList.toggle('open');
-        });
-
-        /* ===== ACTIVE LINK ON SCROLL ===== */
-        const sections = document.querySelectorAll('.section');
-        const navLinks = document.querySelectorAll('.nav-links a');
-        window.addEventListener('scroll', () => {
-            let current = '';
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop - 120;
-                if (window.scrollY >= sectionTop) { current = section.getAttribute('id'); }
-            });
-            navLinks.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === '#' + current) { link.classList.add('active'); }
-            });
+        /* ===== HAMBURGER MENU ===== */
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+        hamburger.addEventListener('click', function() {
+            navLinks.classList.toggle('open');
         });
 
         /* ===== SCROLL PROGRESS ===== */
-        window.addEventListener('scroll', () => {
-            const scrollTop = window.scrollY;
-            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            const progress = (scrollTop / docHeight) * 100;
-            document.getElementById('scrollProgress').style.width = progress + '%';
+        window.addEventListener('scroll', function() {
+            const scrollProgress = document.getElementById('scrollProgress');
+            const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const progress = (scrollTop / scrollHeight) * 100;
+            scrollProgress.style.width = progress + '%';
         });
 
-        /* ===== FADE IN ANIMATION ===== */
-        const fadeElements = document.querySelectorAll('.fade-in');
+        /* ===== FADE IN OBSERVER ===== */
         const fadeObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     entry.target.classList.add('visible');
-                    fadeObserver.unobserve(entry.target);
                 }
             });
         }, { threshold: 0.1 });
-        fadeElements.forEach(el => fadeObserver.observe(el));
+        document.querySelectorAll('.fade-in').forEach(el => fadeObserver.observe(el));
 
-        /* ===== MODAL PROJECT ===== */
+        /* ===== MODAL FUNCTIONS ===== */
         function openModal(id) {
             const modal = document.getElementById(id);
-            if (!modal) return;
-            modal.classList.remove('hidden');
-            modal.style.opacity = '0';
-            document.body.style.overflow = 'hidden';
-            requestAnimationFrame(() => {
-                modal.style.opacity = '1';
-            });
-            setTimeout(() => {
+            if (modal) {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
                 const gallery = modal.querySelector('.modal-gallery');
-                if (gallery) { updateGallery(gallery, 0); }
-            }, 100);
-        }
-
-        function closeModal(id) {
-            const modal = document.getElementById(id);
-            if (!modal) return;
-            modal.classList.add('hidden');
-            document.body.style.overflow = 'auto';
-        }
-
-        document.querySelectorAll('.modal').forEach(modal => {
-            modal.addEventListener('click', function(e) {
-                if (e.target === modal) { closeModal(modal.id); }
-            });
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                const openModals = document.querySelectorAll('.modal:not(.hidden)');
-                openModals.forEach(modal => closeModal(modal.id));
-                closeLightbox();
-                closeCertPreview();
-            }
-            const openModalEl = document.querySelector('.modal:not(.hidden)');
-            if (openModalEl && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-                const gallery = openModalEl.querySelector('.modal-gallery');
                 if (gallery) {
                     const slides = gallery.querySelectorAll('.gallery-slide');
-                    if (slides.length > 1) {
-                        const current = parseInt(gallery.dataset.index || '0', 10);
-                        updateGallery(gallery, current + (e.key === 'ArrowRight' ? 1 : -1));
+                    if (slides.length <= 1) {
+                        gallery.classList.add('single-image');
+                    } else {
+                        gallery.classList.remove('single-image');
                     }
                 }
             }
+        }
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.add('hidden');
+                const openModals = document.querySelectorAll('.modal:not(.hidden)');
+                if (openModals.length === 0) { document.body.style.overflow = 'auto'; }
+            }
+        }
+
+        /* ===== CLOSE MODAL ON BACKDROP CLICK ===== */
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeModal(modal.id);
+                }
+            });
         });
 
         /* ===== CERT PREVIEW (PDF.js) ===== */
-        let certPreviewModal = document.getElementById('cert-preview-modal');
-        let certPreviewTitle = document.getElementById('certPreviewTitle');
-        let pdfCanvasContainer = document.getElementById('pdfCanvasContainer');
-        let pdfLoading = document.getElementById('pdfLoading');
-        let certPreviewFallback = document.getElementById('certPreviewFallback');
-        let certPreviewDownload = document.getElementById('certPreviewDownload');
-        let certPreviewOpenTab = document.getElementById('certPreviewOpenTab');
-        let certFallbackOpen = document.getElementById('certFallbackOpen');
+        let pdfLoadingEl, pdfCanvasContainer, certPreviewFallback, certPreviewTitleEl;
+        let pdfFallbackOpen, certPreviewDownload, certPreviewOpenTab;
         let currentPdfUrl = '';
+        let isRenderingPDF = false;
 
-        async function openCertPreview(pdfUrl, title) {
+        document.addEventListener('DOMContentLoaded', function() {
+            pdfLoadingEl = document.getElementById('pdfLoading');
+            pdfCanvasContainer = document.getElementById('pdfCanvasContainer');
+            certPreviewFallback = document.getElementById('certPreviewFallback');
+            certPreviewTitleEl = document.getElementById('certPreviewTitle');
+            pdfFallbackOpen = document.getElementById('certFallbackOpen');
+            certPreviewDownload = document.getElementById('certPreviewDownload');
+            certPreviewOpenTab = document.getElementById('certPreviewOpenTab');
+        });
+
+        function openCertPreview(pdfUrl, title) {
+            const modal = document.getElementById('cert-preview-modal');
+            if (!modal) return;
             currentPdfUrl = pdfUrl;
-            certPreviewTitle.textContent = title || 'Sertifikat';
-            certPreviewDownload.href = pdfUrl;
-            certPreviewOpenTab.href = pdfUrl;
-            certFallbackOpen.href = pdfUrl;
-            pdfCanvasContainer.innerHTML = '';
-            pdfLoading.classList.remove('hide');
-            certPreviewFallback.classList.remove('show');
-            certPreviewModal.classList.remove('hidden');
-            certPreviewModal.style.opacity = '0';
+            if (certPreviewTitleEl) certPreviewTitleEl.textContent = title || 'Sertifikat';
+            if (pdfLoadingEl) pdfLoadingEl.classList.remove('hide');
+            if (certPreviewFallback) certPreviewFallback.classList.remove('show');
+            if (pdfCanvasContainer) pdfCanvasContainer.innerHTML = '';
+            if (certPreviewDownload) certPreviewDownload.href = pdfUrl;
+            if (certPreviewOpenTab) certPreviewOpenTab.href = pdfUrl;
+            if (pdfFallbackOpen) pdfFallbackOpen.href = pdfUrl;
+            modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
-            requestAnimationFrame(() => { certPreviewModal.style.opacity = '1'; });
-
-            try {
-                if (typeof pdfjsLib === 'undefined') { throw new Error('PDF.js tidak termuat'); }
-                const loadingTask = pdfjsLib.getDocument(pdfUrl);
-                const pdf = await loadingTask.promise;
-                pdfLoading.classList.add('hide');
-
-                const containerWidth = pdfCanvasContainer.clientWidth || 600;
-
-                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-                    const page = await pdf.getPage(pageNum);
-                    const viewport = page.getViewport({ scale: 1 });
-                    const scale = Math.min(containerWidth / viewport.width, 2);
-                    const scaledViewport = page.getViewport({ scale: scale });
-
-                    const canvas = document.createElement('canvas');
-                    const context = canvas.getContext('2d');
-                    canvas.width = scaledViewport.width;
-                    canvas.height = scaledViewport.height;
-
-                    await page.render({ canvasContext: context, viewport: scaledViewport }).promise;
-                    pdfCanvasContainer.appendChild(canvas);
-                }
-            } catch (err) {
-                console.error('PDF preview error:', err);
-                pdfLoading.classList.add('hide');
-                certPreviewFallback.classList.add('show');
-            }
+            renderPDF(pdfUrl);
         }
 
         function closeCertPreview() {
-            certPreviewModal.classList.add('hidden');
-            pdfCanvasContainer.innerHTML = '';
-            document.body.style.overflow = 'auto';
+            const modal = document.getElementById('cert-preview-modal');
+            if (modal) modal.classList.add('hidden');
+            const openModals = document.querySelectorAll('.modal:not(.hidden)');
+            if (openModals.length === 0) { document.body.style.overflow = 'auto'; }
+            if (pdfCanvasContainer) pdfCanvasContainer.innerHTML = '';
+            if (pdfLoadingEl) pdfLoadingEl.classList.add('hide');
+            if (certPreviewFallback) certPreviewFallback.classList.remove('show');
+            isRenderingPDF = false;
         }
 
-        document.getElementById('cert-preview-modal').addEventListener('click', function(e) {
-            if (e.target === this) { closeCertPreview(); }
-        });
+        async function renderPDF(url) {
+            if (isRenderingPDF) return;
+            isRenderingPDF = true;
 
-        /* ===== FORM SUBMIT ===== */
-        const contactForm = document.getElementById('contactForm');
-        if (contactForm) {
-            contactForm.addEventListener('submit', async function(e) {
-                e.preventDefault();
-                const submitBtn = document.getElementById('submitBtn');
-                const formStatus = document.getElementById('formStatus');
-                const formName = document.getElementById('formName').value.trim();
-                const formEmail = document.getElementById('formEmail').value.trim();
-                const formMessage = document.getElementById('formMessage').value.trim();
+            const container = document.getElementById('pdfCanvasContainer');
+            const loadingEl = document.getElementById('pdfLoading');
+            const fallbackEl = document.getElementById('certPreviewFallback');
 
-                if (!formName || !formEmail || !formMessage || formMessage.length < 10) {
-                    formStatus.textContent = '⚠️ Mohon isi semua kolom dengan benar (pesan minimal 10 karakter).';
-                    formStatus.className = 'text-sm text-center text-red-500';
-                    formStatus.classList.remove('hidden');
+            if (!container) return;
+
+            try {
+                if (!window.pdfjsLib) throw new Error('PDF.js tidak tersedia');
+
+                if (loadingEl) loadingEl.classList.remove('hide');
+
+                const loadingTask = pdfjsLib.getDocument(url);
+                const pdf = await loadingTask.promise;
+
+                container.innerHTML = '';
+                const numPages = pdf.numPages;
+
+                for (let i = 1; i <= numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const viewport = page.getViewport({ scale: 1.5 });
+
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+
+                    const containerWidth = container.clientWidth - 24;
+                    const scale = Math.min(2, Math.max(0.5, containerWidth / viewport.width));
+                    const scaledViewport = page.getViewport({ scale: scale });
+
+                    canvas.width = scaledViewport.width;
+                    canvas.height = scaledViewport.height;
+                    canvas.style.maxWidth = '100%';
+                    canvas.style.height = 'auto';
+
+                    container.appendChild(canvas);
+
+                    await page.render({
+                        canvasContext: context,
+                        viewport: scaledViewport
+                    }).promise;
+                }
+
+                if (loadingEl) loadingEl.classList.add('hide');
+                isRenderingPDF = false;
+            } catch (err) {
+                console.error('Gagal memuat PDF:', err);
+                if (loadingEl) loadingEl.classList.add('hide');
+                if (fallbackEl) fallbackEl.classList.add('show');
+                isRenderingPDF = false;
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const lightbox = document.getElementById('lightbox');
+                if (lightbox && lightbox.classList.contains('active')) {
+                    closeLightbox();
                     return;
                 }
-
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Mengirim...';
-                formStatus.classList.add('hidden');
-
-                try {
-                    const formData = new FormData(contactForm);
-                    const response = await fetch(contactForm.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: { 'Accept': 'application/json' }
-                    });
-                    if (response.ok) {
-                        formStatus.textContent = '✅ Pesan berhasil dikirim! Terima kasih.';
-                        formStatus.className = 'text-sm text-center text-green-600';
-                        formStatus.classList.remove('hidden');
-                        contactForm.reset();
+                document.querySelectorAll('.modal:not(.hidden)').forEach(modal => {
+                    if (modal.id === 'cert-preview-modal') {
+                        closeCertPreview();
                     } else {
-                        throw new Error('Gagal mengirim');
+                        closeModal(modal.id);
                     }
-                } catch (error) {
-                    formStatus.textContent = '❌ Gagal mengirim pesan. Silakan coba lagi.';
-                    formStatus.className = 'text-sm text-center text-red-500';
-                    formStatus.classList.remove('hidden');
-                } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'Kirim Pesan 📩';
-                }
-            });
-        }
+                });
+            }
+        });
     </script>
-
 </body>
 </html>
